@@ -33,9 +33,17 @@ firefox_safe()
                                 "${XDG_RUNTIME_DIR:-/tmp}/${function_name}.XXXXXXXXXX"
                          )
 
-    \firefox --safe-mode --new-instance --profile "${tmp_directory}"
+    \firefox \
+        --safe-mode \
+        --new-instance \
+        --private-window \
+        --profile \
+        "${tmp_directory}"
 
-    \rm --force --recursive "${tmp_directory}"
+    \rm \
+        --force \
+        --recursive \
+        "${tmp_directory}"
 }
 
 ### firefox online shopping
