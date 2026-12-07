@@ -1,0 +1,14 @@
+Scope: Optmise for correctness
+------------------------------
+
+All ".stop" Bash scripts should be evaluated and optimised against the following
+criteria:
+
+    * Correctness
+    * All commands run sequentially!!
+    * All commands should not be forked to the background!!
+
+Example:
+
+    <some_command1>
+    <some_command2>
