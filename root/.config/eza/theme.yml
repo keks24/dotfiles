@@ -238,7 +238,7 @@ links:
 ### for option "ignored": https://github.com/eza-community/eza/issues/521
 ##
 ## indicator legend:
-### | options      | tracked/staged | untracked/unstaged |
+### | option       | tracked/staged | untracked/unstaged |
 ### | :----------- | :------------- | :----------------- |
 ### | not modified | -              | -                  |
 ### | new          | N              | N                  |
@@ -269,7 +269,7 @@ git:
 
 # "git_repo"
 ## indicator legend:
-### | options      | branch states      | indicators          |
+### | option       | branch state       | indicator           |
 ### | :----------- | :----------------- | :------------------ |
 ### | branch_main  | none               | <branch_name>       |
 ### | branch_other | none               | <other_branch_name> |
