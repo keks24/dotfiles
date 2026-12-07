@@ -60,7 +60,7 @@
 #    fi
 #
 #    local headline="From '${ZSH_NOTES_FILE}':"
-#    # | POSIX      | Description                                                         | ASCII                                     | Shorthand |
+#    # | posix      | description                                                         | ascii                                     | shorthand |
 #    # | :--------- | :------------------------------------------------------------------ | :---------------------------------------- | :-------- |
 #    # | [:alnum:]  | alphanumeric characters                                             | [a-zA-Z0-9]                               |           |
 #    # | [:alpha:]  | alphabetic characters                                               | [a-zA-Z]                                  |           |
