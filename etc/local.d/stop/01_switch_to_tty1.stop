@@ -17,12 +17,16 @@
 
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+tty_number="1"
 
 /usr/bin/logger \
     --tag="switch_to_tty1" \
     --id \
     "${script_directory_path}/${script_name}: executed"
 
-/usr/bin/chvt 1
+/usr/bin/chvt "${tty_number}"
 
-echo -e "\e[01;34mSwitched to '/dev/tty1'.\e[0m"
+/usr/bin/logger \
+    --tag="switch_to_tty1" \
+    --id \
+    "${script_directory_path}/${script_name}: switched to '/dev/tty${tty_number}'."
