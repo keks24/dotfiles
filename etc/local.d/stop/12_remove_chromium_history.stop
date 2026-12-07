@@ -15,15 +15,27 @@
 # limitations under the License.                                           #
 ############################################################################
 
-command_array=(find logger rm)
+declare -a command_array
+command_array=(
+                "/usr/bin/find"
+                "/usr/bin/logger"
+                "/bin/rm"
+             )
 checkCommands()
 {
+    local current_command
+
+    unalias "${command_array[*]##*/}" 2>/dev/null || true
+
     for current_command in "${command_array[@]}"
     do
-        unalias ${current_command} 2>/dev/null
-        if [[ ! $(command -v ${current_command} 2>/dev/null) ]]
+        if ! command -v "${current_command}" >/dev/null 2>&1
         then
-            echo -e "\e[01;31mCould not find command '${current_command}'.\e[0m" >&2
+            /usr/bin/logger \
+                --tag="stop_ssh-agent" \
+                --id \
+                --stderr \
+                "${script_directory_path}/${script_name}: could not find command: '${current_command}'."
             exit 1
         fi
     done
@@ -34,7 +46,11 @@ checkCommands
 chromium_profile_path="/home/ramon/.config/chromium/Default"
 if [[ ! -d "${chromium_profile_path}" ]]
 then
-    echo -e "\e[01;31mThe path '${chromium_profile_path}' does not exist, exiting ...\e[0m" >&2
+    /usr/bin/logger \
+        --tag="stop_ssh-agent" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: could not find directory: '${chromium_profile_path}' or is not a directory."
     exit 1
 fi
 
@@ -60,7 +76,11 @@ removeRegexFiles()
     local filename_regex="${2}"
     local filename_suffix="${3}"
 
-    /usr/bin/find "${path}" -maxdepth 1 -name "${filename_regex}.${filename_suffix}" -delete
+    /usr/bin/find \
+        "${path}" \
+        -maxdepth 1 \
+        -name "${filename_regex}.${filename_suffix}" \
+        -delete
 }
 
 removeRegularFiles()
