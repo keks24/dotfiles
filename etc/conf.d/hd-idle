@@ -47,5 +47,5 @@
 # set default spin down time for all connected hard drives to 30 minutes ("-i 1800").
 # subsequent environment variables are concatenated!
 HD_IDLE_OPTS="-i 1800"
-# spin down specific hard drive after 30 minutes ("-a /dev/disk/by-id/[...] -i 1800").
-HD_IDLE_OPTS="${HD_IDLE_OPTS} -a '/dev/disk/by-id/<some_id>' -i 1800"
+# spin down specific hard drive after 30 minutes ("-a '/dev/disk/by-id/[...]' -i 1800").
+#HD_IDLE_OPTS="${HD_IDLE_OPTS} -a '/dev/disk/by-id/<some_id>' -i 1800"
