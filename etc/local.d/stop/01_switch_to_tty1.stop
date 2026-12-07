@@ -21,7 +21,6 @@ script_name="${0##*/}"
 /usr/bin/logger \
     --tag="switch_to_tty1" \
     --id \
-    --stderr \
     "${script_directory_path}/${script_name}: executed"
 
 /usr/bin/chvt 1

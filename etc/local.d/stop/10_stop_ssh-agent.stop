@@ -21,7 +21,6 @@ script_name="${0##*/}"
 /usr/bin/logger \
     --tag="stop_ssh-agent" \
     --id \
-    --stderr \
     "${script_directory_path}/${script_name}: executed"
 
 if [[ $(/usr/bin/pgrep --euid "ramon" "ssh-agent") ]]

@@ -21,7 +21,6 @@ script_name="${0##*/}"
 /usr/bin/logger \
     --tag="unmount_and_close_encrypted_swap_file" \
     --id \
-    --stderr \
     "${script_directory_path}/${script_name}: executed"
 
 /sbin/swapoff "/dev/mapper/cryptswap"
