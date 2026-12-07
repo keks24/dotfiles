@@ -97,7 +97,7 @@ firefox_shopping()
             link_new_idealo="https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${article_name}"
             link_new_geizhals="https://geizhals.de/?hloc=at&hloc=de&in=&fs=${article_name}"
             # | item condition  | number |
-            # | --------------- | ------ |
+            # | :-------------- | -----: |
             # | new             |   1000 |
             link_new_ebay="https://www.ebay.de/sch/i.html?LH_ItemCondition=1000&_nkw=${article_name}"
             link_new_amazon="https://www.amazon.de/s?k=${article_name}"
@@ -121,7 +121,7 @@ firefox_shopping()
         # used and refurbished articles
         "--used")
             # | item condition                  | number |
-            # | ------------------------------- | ------ |
+            # | :------------------------------ | -----: |
             # | new (miscellaneous)             |   1500 |
             # | new with defects                |   1750 |
             # | completely overhauled by seller |   2500 |
@@ -146,7 +146,7 @@ firefox_shopping()
         # broken articles
         "--broken")
             # | item condition | number |
-            # | -------------- | ------ |
+            # | :------------- | -----: |
             # | broken         |   7000 |
             # | not specified  |     10 |
             local link_broken_ebay="https://www.ebay.de/sch/i.html?LH_ItemCondition=7000|10&_nkw=${article_name}"
