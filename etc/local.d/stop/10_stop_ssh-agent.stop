@@ -17,13 +17,22 @@
 
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+username="ramon"
+process_name="ssh-agent"
 
 /usr/bin/logger \
     --tag="stop_ssh-agent" \
     --id \
     "${script_directory_path}/${script_name}: executed"
 
-if [[ $(/usr/bin/pgrep --euid "ramon" "ssh-agent") ]]
+if /usr/bin/pgrep --euid "${username}" "${process_name}" >/dev/null
 then
-    /usr/bin/pkill "ssh-agent"
+    /usr/bin/pkill "${process_name}"
+else
+    /usr/bin/logger \
+        --tag="stop_ssh-agent" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: could not find process: '${process_name}'."
+    exit 1
 fi
