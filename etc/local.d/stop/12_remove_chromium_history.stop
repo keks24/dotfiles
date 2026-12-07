@@ -35,7 +35,7 @@ checkCommands()
                 --tag="stop_ssh-agent" \
                 --id \
                 --stderr \
-                "${script_directory_path}/${script_name}: could not find command: '${current_command}'."
+                "${script_directory_path}/${script_name}: Could not find command: '${current_command}'."
             exit 1
         fi
     done
@@ -50,7 +50,7 @@ then
         --tag="stop_ssh-agent" \
         --id \
         --stderr \
-        "${script_directory_path}/${script_name}: could not find directory: '${chromium_profile_path}' or is not a directory."
+        "${script_directory_path}/${script_name}: Could not find directory: '${chromium_profile_path}' or is not a directory."
     exit 1
 fi
 
@@ -102,7 +102,7 @@ writeSystemLogEntry()
     /usr/bin/logger \
         --tag="remove_chromium_history" \
         --id \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 }
 
 main()

@@ -22,8 +22,7 @@ script_name="${0##*/}"
     /usr/bin/logger \
         --tag="enable_dell_monitor" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     echo "detect" > "/sys/class/drm/card0-VGA-1/status"
 } >/dev/null &

@@ -22,8 +22,7 @@ script_name="${0##*/}"
     /usr/bin/logger \
         --tag "set_radeon_power_profile" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     echo "profile" > "/sys/class/drm/card0/device/power_method"
     echo "low" > "/sys/class/drm/card0/device/power_profile"

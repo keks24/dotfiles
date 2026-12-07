@@ -22,8 +22,7 @@ script_name="${0##*/}"
     /usr/bin/logger \
         --tag="spin_down_bay_hard_drive" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     # spin down the bay hard drive after 30 minutes
     /sbin/hdparm -S 241 "/dev/disk/by-id/ata-ST96812AS_5PJAHG7F"

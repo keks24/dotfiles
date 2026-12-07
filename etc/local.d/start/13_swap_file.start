@@ -26,8 +26,7 @@ swapfile_file="${swapfile_directory}/${swapfile_filename}"
     /usr/bin/logger \
         --tag="create_and_mount_encrypted_swap_file" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     if [[ ! -s "${swapfile_file}" ]]
     then

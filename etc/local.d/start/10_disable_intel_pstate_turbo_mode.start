@@ -22,8 +22,7 @@ script_name="${0##*/}"
     /usr/bin/logger \
         --tag="disable_intel_pstate_turbo_mode" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     echo "1" > "/sys/devices/system/cpu/intel_pstate/no_turbo"
 } >/dev/null &

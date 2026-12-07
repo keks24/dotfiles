@@ -30,8 +30,7 @@ system_max_load=$(
     /usr/bin/logger \
         --tag="generate_portage_eix_package_cache" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     # update dependency cache first
     /usr/bin/nice \

@@ -22,11 +22,11 @@ tty_number="1"
 /usr/bin/logger \
     --tag="switch_to_tty1" \
     --id \
-    "${script_directory_path}/${script_name}: executed"
+    "${script_directory_path}/${script_name}: Executed"
 
 /usr/bin/chvt "${tty_number}"
 
 /usr/bin/logger \
     --tag="switch_to_tty1" \
     --id \
-    "${script_directory_path}/${script_name}: switched to '/dev/tty${tty_number}'."
+    "${script_directory_path}/${script_name}: Switched to '/dev/tty${tty_number}'."

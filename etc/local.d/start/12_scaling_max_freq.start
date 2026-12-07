@@ -22,8 +22,7 @@ script_name="${0##*/}"
     /usr/bin/logger \
         --tag="adjust_scaling_max_freq" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     for policy in "/sys/devices/system/cpu/cpufreq/policy"*
     do

@@ -23,7 +23,7 @@ process_name="ssh-agent"
 /usr/bin/logger \
     --tag="stop_ssh-agent" \
     --id \
-    "${script_directory_path}/${script_name}: executed"
+    "${script_directory_path}/${script_name}: Executed"
 
 if /usr/bin/pgrep --euid "${username}" "${process_name}" >/dev/null
 then
@@ -33,6 +33,6 @@ else
         --tag="stop_ssh-agent" \
         --id \
         --stderr \
-        "${script_directory_path}/${script_name}: could not find process: '${process_name}'."
+        "${script_directory_path}/${script_name}: Could not find process: '${process_name}'."
     exit 1
 fi

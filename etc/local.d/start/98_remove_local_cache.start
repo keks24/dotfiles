@@ -32,8 +32,7 @@ xargs_max_args="10"
     /usr/bin/logger \
         --tag="remove_local_cache" \
         --id \
-        --stderr \
-        "${script_directory_path}/${script_name}: executed"
+        "${script_directory_path}/${script_name}: Executed"
 
     for cache_directory in "${cache_directory_array[@]}"
     do
