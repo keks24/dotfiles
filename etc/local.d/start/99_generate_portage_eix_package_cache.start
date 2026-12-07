@@ -24,15 +24,15 @@ system_max_load=$(
                         'BEGIN{ printf "%.2f", available_processors * 0.80 }'
                  )
 
-/usr/bin/logger \
-    --tag="generate_portage_eix_package_cache" \
-    --id \
-    --stderr \
-    "${script_directory_path}/${script_name}: executed"
-
 # group commands and fork them to the background
 # "stdout" has to be redirected to "/dev/null" separately, since "emerge's" parameter "--quiet" is not reliable.
 {
+    /usr/bin/logger \
+        --tag="generate_portage_eix_package_cache" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: executed"
+
     # update dependency cache first
     /usr/bin/nice \
         --adjustment="19" \

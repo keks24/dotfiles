@@ -22,29 +22,31 @@ swapfile_directory="/var/tmp/work"
 swapfile_filename="swap_file_${swapfile_size}.img"
 swapfile_file="${swapfile_directory}/${swapfile_filename}"
 
-/usr/bin/logger \
-    --tag="create_and_mount_encrypted_swap_file" \
-    --id \
-    --stderr \
-    "${script_directory_path}/${script_name}: executed"
+{
+    /usr/bin/logger \
+        --tag="create_and_mount_encrypted_swap_file" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: executed"
 
-if [[ ! -s "${swapfile_file}" ]]
-then
-    /usr/bin/fallocate --length="${swapfile_size}" "${swapfile_file}"
-    /bin/chown root:root "${swapfile_file}"
-    /bin/chmod 600 "${swapfile_file}"
-fi
+    if [[ ! -s "${swapfile_file}" ]]
+    then
+        /usr/bin/fallocate --length="${swapfile_size}" "${swapfile_file}"
+        /bin/chown root:root "${swapfile_file}"
+        /bin/chmod 600 "${swapfile_file}"
+    fi
 
-/sbin/cryptsetup \
-    open \
-    --batch-mode \
-    --type="plain" \
-    --cipher="aes-xts-plain64" \
-    --key-size="512" \
-    --key-file="/dev/urandom" \
-    --sector-size="4096" \
-    "${swapfile_file}" \
-    cryptswap
+    /sbin/cryptsetup \
+        open \
+        --batch-mode \
+        --type="plain" \
+        --cipher="aes-xts-plain64" \
+        --key-size="512" \
+        --key-file="/dev/urandom" \
+        --sector-size="4096" \
+        "${swapfile_file}" \
+        cryptswap
 
-/sbin/mkswap "/dev/mapper/cryptswap"
-/sbin/swapon "/dev/mapper/cryptswap"
+    /sbin/mkswap "/dev/mapper/cryptswap"
+    /sbin/swapon "/dev/mapper/cryptswap"
+} >/dev/null &

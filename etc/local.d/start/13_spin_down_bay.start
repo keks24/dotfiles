@@ -1,6 +1,6 @@
 #!/bin/bash
 ############################################################################
-# Copyright 2021-2025 Ramon Fischer                                        #
+# Copyright 2021-2026 Ramon Fischer                                        #
 #                                                                          #
 # Licensed under the Apache License, Version 2.0 (the "License");          #
 # you may not use this file except in compliance with the License.         #
@@ -18,11 +18,13 @@
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
 
-/usr/bin/logger \
-    --tag="spin_down_bay_hard_drive" \
-    --id \
-    --stderr \
-    "${script_directory_path}/${script_name}: executed"
+{
+    /usr/bin/logger \
+        --tag="spin_down_bay_hard_drive" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: executed"
 
-# spin down the bay hard drive after 30 minutes
-/sbin/hdparm -S 241 "/dev/disk/by-id/ata-ST96812AS_5PJAHG7F"
+    # spin down the bay hard drive after 30 minutes
+    /sbin/hdparm -S 241 "/dev/disk/by-id/ata-ST96812AS_5PJAHG7F"
+} >/dev/null &

@@ -28,24 +28,26 @@ cache_directory_array=(
 available_processors=$(/usr/bin/nproc --all)
 xargs_max_args="10"
 
-/usr/bin/logger \
-    --tag="remove_local_cache" \
-    --id \
-    --stderr \
-    "${script_directory_path}/${script_name}: executed"
+{
+    /usr/bin/logger \
+        --tag="remove_local_cache" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: executed"
 
-for cache_directory in "${cache_directory_array[@]}"
-do
-    # "-mindepth 1" will exclude the parent directory
-    /usr/bin/find \
-        "${cache_directory}" \
-        -mindepth 1 \
-        -atime +30 \
-        -print0 \
-        | /usr/bin/xargs \
-            --null \
-            --no-run-if-empty \
-            --max-procs="${available_processors}" \
-            --max-args="${xargs_max_args}" \
-            /bin/rm --recursive --force &
-done
+    for cache_directory in "${cache_directory_array[@]}"
+    do
+        # the parameter "-mindepth 1" will exclude the parent directory "."
+        /usr/bin/find \
+            "${cache_directory}" \
+            -mindepth 1 \
+            -atime +30 \
+            -print0 \
+            | /usr/bin/xargs \
+                --null \
+                --no-run-if-empty \
+                --max-procs="${available_processors}" \
+                --max-args="${xargs_max_args}" \
+                /bin/rm --recursive --force &
+    done
+} >/dev/null &

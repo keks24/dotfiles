@@ -1,6 +1,6 @@
 #!/bin/bash
 ############################################################################
-# Copyright 2021-2025 Ramon Fischer                                        #
+# Copyright 2021-2026 Ramon Fischer                                        #
 #                                                                          #
 # Licensed under the Apache License, Version 2.0 (the "License");          #
 # you may not use this file except in compliance with the License.         #
@@ -18,11 +18,13 @@
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
 
-/usr/bin/logger \
-    --tag "set_radeon_power_profile" \
-    --id \
-    --stderr \
-    "${script_directory_path}/${script_name}: executed"
+{
+    /usr/bin/logger \
+        --tag "set_radeon_power_profile" \
+        --id \
+        --stderr \
+        "${script_directory_path}/${script_name}: executed"
 
-echo "profile" > "/sys/class/drm/card0/device/power_method"
-echo "low" > "/sys/class/drm/card0/device/power_profile"
+    echo "profile" > "/sys/class/drm/card0/device/power_method"
+    echo "low" > "/sys/class/drm/card0/device/power_profile"
+} >/dev/null &
