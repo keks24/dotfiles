@@ -15,14 +15,57 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="disable_intel_pstate_turbo_mode"
+declare -a command_array
+command_array=(
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+overclocking_file="/sys/devices/system/cpu/intel_pstate/no_turbo"
+## enable ("1"), disable ("0")
+overclocking_disable="1"
 
 {
     /usr/bin/logger \
-        --tag="disable_intel_pstate_turbo_mode" \
+        --tag="${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 
-    echo "1" > "/sys/devices/system/cpu/intel_pstate/no_turbo"
+    if [[ -s "${overclocking_file}" ]]
+    then
+        echo "${overclocking_disable}" > "${overclocking_file}"
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The system file: '${overclocking_file}' could not be found, is not a file or has no content."
+        exit 1
+    fi
 } >/dev/null &

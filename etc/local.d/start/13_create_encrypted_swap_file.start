@@ -1,0 +1,110 @@
+#!/bin/bash
+############################################################################
+# Copyright 2026 Ramon Fischer                                             #
+#                                                                          #
+# Licensed under the Apache License, Version 2.0 (the "License");          #
+# you may not use this file except in compliance with the License.         #
+# You may obtain a copy of the License at                                  #
+#                                                                          #
+#     http://www.apache.org/licenses/LICENSE-2.0                           #
+#                                                                          #
+# Unless required by applicable law or agreed to in writing, software      #
+# distributed under the License is distributed on an "AS IS" BASIS,        #
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. #
+# See the License for the specific language governing permissions and      #
+# limitations under the License.                                           #
+############################################################################
+
+# define global variables
+script_directory_path="${0%/*}"
+script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="create_and_mount_encrypted_swap_file"
+declare -a command_array
+command_array=(
+                "/bin/chmod"
+                "/bin/chown"
+                "/sbin/cryptsetup"
+                "/sbin/mkswap"
+                "/sbin/swapon"
+                "/usr/bin/fallocate"
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+swapfile_size="10gib"
+swapfile_directory_path="/var/tmp/work"
+swapfile_filename="swap_file_${swapfile_size}.img"
+swapfile_file="${swapfile_directory_path}/${swapfile_filename}"
+swapfile_owner_group="root:root"
+swapfile_access_permissions="0600"
+decrypted_swapfile_directory_path="/dev/mapper"
+decrypted_swapfile_filename="cryptswap"
+decrypted_swapfile_file_symlink="${decrypted_swapfile_directory_path}/${decrypted_swapfile_filename}"
+
+{
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Executed"
+
+    if [[ ! -s "${swapfile_file}" ]]
+    then
+        /usr/bin/fallocate --length="${swapfile_size}" "${swapfile_file}"
+        /bin/chown "${swapfile_owner_group}" "${swapfile_file}"
+        /bin/chmod "${swapfile_access_permissions}" "${swapfile_file}"
+    fi
+
+    if [[ -L "${decrypted_swapfile_file_symlink}" ]]
+    then
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The symbolic link: '${decrypted_swapfile_file_symlink}' already exists. Nothing to do..."
+        exit 1
+    elif [[ -s "${swapfile_file}" ]]
+    then
+        /sbin/cryptsetup \
+            open \
+            --batch-mode \
+            --type="plain" \
+            --cipher="aes-xts-plain64" \
+            --key-size="512" \
+            --key-file="/dev/urandom" \
+            --sector-size="4096" \
+            "${swapfile_file}" \
+            "${decrypted_swapfile_filename}"
+
+        /sbin/mkswap "${decrypted_swapfile_file_symlink}"
+        /sbin/swapon "${decrypted_swapfile_file_symlink}"
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The file: '${swapfile_file}' could not be found, is not a file or has no content."
+        exit 1
+    fi
+} >/dev/null &

@@ -15,15 +15,66 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="spin_down_bay_hard_drive"
+declare -a command_array
+command_array=(
+                "/sbin/hdparm"
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+hard_drive_id_directory_path="/dev/disk/by-id"
+hard_drive_id_file_symlink="${hard_drive_id_directory_path}/ata-ST96812AS_5PJAHG7F"
+## spin down hard drive after "30 minutes" ("241")
+hdparm_spin_down_time="241"
 
 {
     /usr/bin/logger \
-        --tag="spin_down_bay_hard_drive" \
+        --tag="${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 
-    # spin down the bay hard drive after 30 minutes
-    /sbin/hdparm -S 241 "/dev/disk/by-id/ata-ST96812AS_5PJAHG7F"
+    if [[ -L "${hard_drive_id_file_symlink}" ]]
+    then
+        /sbin/hdparm -S "${hdparm_spin_down_time}" "${hard_drive_id_file_symlink}"
+
+        # do not write logs on the hard drive, which was spun down,
+        # otherwise, it will spin up again.
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: The hard drive: '${hard_drive_id_file_symlink}' will spin down after 30 minutes (idle time)."
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The symbolic link: '${hard_drive_id_file_symlink}' could not be found or is not a symbolic link."
+        exit 1
+    fi
 } >/dev/null &

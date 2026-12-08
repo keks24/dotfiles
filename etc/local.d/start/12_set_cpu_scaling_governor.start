@@ -1,0 +1,80 @@
+#!/bin/bash
+############################################################################
+# Copyright 2021-2026 Ramon Fischer                                        #
+#                                                                          #
+# Licensed under the Apache License, Version 2.0 (the "License");          #
+# you may not use this file except in compliance with the License.         #
+# You may obtain a copy of the License at                                  #
+#                                                                          #
+#     http://www.apache.org/licenses/LICENSE-2.0                           #
+#                                                                          #
+# Unless required by applicable law or agreed to in writing, software      #
+# distributed under the License is distributed on an "AS IS" BASIS,        #
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. #
+# See the License for the specific language governing permissions and      #
+# limitations under the License.                                           #
+############################################################################
+
+# define global variables
+script_directory_path="${0%/*}"
+script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="set_cpu_scaling_governor"
+declare -a command_array
+command_array=(
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+system_cpufreq_directory="/sys/devices/system/cpu/cpufreq"
+declare -a cpu_scaling_governor_file_array
+cpu_scaling_governor_file_array=("${system_cpufreq_directory}/policy"*"/scaling_governor")
+cpu_governor_state="conservative"
+
+{
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Executed"
+
+    # check, if "scaling_governor" files are available
+    for check_cpu_scaling_governor_file in "${cpu_scaling_governor_file_array[@]}"
+    do
+        if [[ ! -s "${check_cpu_scaling_governor_file}" ]]
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The file: '${check_cpu_scaling_governor_file}' could not be found, is not a file or has no content."
+            exit 1
+        fi
+    done
+
+    for cpu_scaling_governor_file in "${cpu_scaling_governor_file_array[@]}"
+    do
+        # set governors for all cpus
+        echo "${cpu_governor_state}" > "${cpu_scaling_governor_file}"
+    done
+} >/dev/null &

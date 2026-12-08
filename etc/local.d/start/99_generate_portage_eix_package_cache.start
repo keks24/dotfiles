@@ -15,48 +15,144 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="generate_portage_eix_package_cache"
+declare -a command_array
+command_array=(
+                "/usr/bin/eix-update"
+                "/usr/bin/emerge"
+                "/usr/bin/gawk"
+                "/usr/bin/ionice"
+                "/usr/bin/logger"
+                "/usr/bin/nice"
+                "/usr/bin/nproc"
+                "/usr/bin/portageq"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
 available_processors=$(/usr/bin/nproc --all)
 system_max_load=$(
                     /usr/bin/gawk \
                         --assign="available_processors=${available_processors}" \
                         'BEGIN{ printf "%.2f", available_processors * 0.80 }'
                  )
+## derived from the command: "eix --dump" | grep "CACHE_METHOD\|OVERLAY_CACHE_METHOD"
+### metadata-md5
+gentoo_repo_name="gentoo"
+gentoo_repo_directory_path=$(
+                                /usr/bin/portageq \
+                                    get_repo_path / \
+                                    "${gentoo_repo_name}"
+                            )
+gentoo_repo_md5_cache_directory_path="${gentoo_repo_directory_path}/metadata/md5-cache"
+gentoo_repo_categories_file="${gentoo_repo_directory_path}/profiles/categories"
+### flat
+cache_directory="/var/cache"
+portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
 
 # group commands and fork them to the background
 # "stdout" has to be redirected to "/dev/null" separately, since "emerge's" parameter "--quiet" is not reliable.
 {
     /usr/bin/logger \
-        --tag="generate_portage_eix_package_cache" \
+        --tag="${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 
-    # update dependency cache first
-    /usr/bin/nice \
-        --adjustment="19" \
-        /usr/bin/ionice \
-            --class="3" \
-            /usr/bin/emerge \
-                --quiet \
-                --regen \
-                --jobs="${available_processors}" \
-                --load-average="${system_max_load}"
+    # check, if gentoo repository directories exist
+    for check_gentoo_repo_directory in \
+        "${gentoo_repo_directory_path}" \
+        "${gentoo_repo_md5_cache_directory_path}"
+    do
+        if [[ ! -d "${check_gentoo_repo_directory}" ]]
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The directory: '${check_gentoo_repo_directory}' could not be found or is not a directory."
+            exit 1
+        fi
+    done
 
-    # transfer pre-generated metadata cache to directory "/var/cache/edb/dep/"
-    /usr/bin/nice \
-        --adjustment="19" \
-        /usr/bin/ionice \
-            --class="3" \
-            /usr/bin/emerge \
-                --quiet \
-                --metadata
+    # update dependency cache first; this creates the directory "/var/cache/edb/dep/".
+    if [[ -f "${gentoo_repo_categories_file}" ]]
+    then
+        /usr/bin/nice \
+            --adjustment="19" \
+            /usr/bin/ionice \
+                --class="3" \
+                /usr/bin/emerge \
+                    --quiet \
+                    --regen \
+                    --jobs="${available_processors}" \
+                    --load-average="${system_max_load}"
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The file: '${gentoo_repo_categories_file}' could not be found or is not a file."
+        exit 1
+    fi
+
+    # transfer pre-generated metadata cache to the directory "/var/cache/edb/dep/".
+    if [[ -d "${portage_metadata_dep_directory_path}" ]]
+    then
+        /usr/bin/nice \
+            --adjustment="19" \
+            /usr/bin/ionice \
+                --class="3" \
+                /usr/bin/emerge \
+                    --quiet \
+                    --metadata
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The directory: '${portage_metadata_dep_directory_path}' could not be found or is not a directory."
+        exit 1
+    fi
 
     # generate binary cache from local portage-tree and -overlays
-    /usr/bin/nice \
-        --adjustment="19" \
-        /usr/bin/ionice \
-            --class="3" \
-            /usr/bin/eix-update \
-                --quiet
+    if [[ -d "${cache_directory}" ]]
+    then
+        /usr/bin/nice \
+            --adjustment="19" \
+            /usr/bin/ionice \
+                --class="3" \
+                /usr/bin/eix-update \
+                    --quiet
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The directory: '${cache_directory}' could not be found or is not a directory."
+        exit 1
+    fi
 } >/dev/null &

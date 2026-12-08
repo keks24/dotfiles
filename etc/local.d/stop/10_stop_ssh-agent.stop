@@ -1,6 +1,6 @@
 #!/bin/bash
 ############################################################################
-# Copyright 2021-2025 Ramon Fischer                                        #
+# Copyright 2021-2026 Ramon Fischer                                        #
 #                                                                          #
 # Licensed under the Apache License, Version 2.0 (the "License");          #
 # you may not use this file except in compliance with the License.         #
@@ -15,24 +15,56 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="stop_ssh-agent"
+declare -a command_array
+command_array=(
+                "/usr/bin/logger"
+                "/usr/bin/pgrep"
+                "/usr/bin/pkill"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
 username="ramon"
 process_name="ssh-agent"
 
 /usr/bin/logger \
-    --tag="stop_ssh-agent" \
+    --tag="${logger_tag}" \
     --id \
-    "${script_directory_path}/${script_name}: Executed"
+    "${script_file}: Executed"
 
 if /usr/bin/pgrep --euid "${username}" "${process_name}" >/dev/null
 then
     /usr/bin/pkill "${process_name}"
 else
     /usr/bin/logger \
-        --tag="stop_ssh-agent" \
+        --tag="${logger_tag}" \
         --id \
         --stderr \
-        "${script_directory_path}/${script_name}: Could not find process: '${process_name}'."
+        "${script_file}: The process: '${process_name}' could not be found."
     exit 1
 fi

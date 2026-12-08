@@ -1,0 +1,85 @@
+#!/bin/bash
+############################################################################
+# Copyright 2025-2026 Ramon Fischer                                        #
+#                                                                          #
+# Licensed under the Apache License, Version 2.0 (the "License");          #
+# you may not use this file except in compliance with the License.         #
+# You may obtain a copy of the License at                                  #
+#                                                                          #
+#     http://www.apache.org/licenses/LICENSE-2.0                           #
+#                                                                          #
+# Unless required by applicable law or agreed to in writing, software      #
+# distributed under the License is distributed on an "AS IS" BASIS,        #
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. #
+# See the License for the specific language governing permissions and      #
+# limitations under the License.                                           #
+############################################################################
+
+# define global variables
+script_directory_path="${0%/*}"
+script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="unmount_and_close_encrypted_swap_file"
+declare -a command_array
+command_array=(
+                "/bin/sleep"
+                "/sbin/cryptsetup"
+                "/sbin/swapoff"
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+decrypted_swapfile_directory_path="/dev/mapper"
+decrypted_swapfile_filename="cryptswap"
+decrypted_swapfile_file_symlink="${decrypted_swapfile_directory_path}/${decrypted_swapfile_filename}"
+
+/usr/bin/logger \
+    --tag="${logger_tag}" \
+    --id \
+    "${script_file}: Executed"
+
+if [[ -L "${decrypted_swapfile_file_symlink}" ]]
+then
+    /sbin/swapoff "${decrypted_swapfile_file_symlink}"
+
+    # for enhanced security, the swap file could be overwritten
+    # with random characters here. uncomment the following command:
+    #/bin/dd \
+    #    if="/dev/urandom" \
+    #    of="${decrypted_swapfile_file_symlink}" \
+    #    bs="1M" \
+    #    status="progress"
+
+    # wait 100ms for "swapoff" to complete, otherwise "cryptsetup" will return:
+    # "failed: Device or resource busy", but still succeeds in closing the luks device.
+    /bin/sleep 0.1s
+    /sbin/cryptsetup close "${decrypted_swapfile_file_symlink}"
+else
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        --stderr \
+        "${script_file}: The symbolic link: '${decrypted_swapfile_file_symlink}' could not be found or is not a symbolic link."
+    exit 1
+fi

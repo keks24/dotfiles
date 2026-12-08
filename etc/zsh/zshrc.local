@@ -211,7 +211,7 @@ cdl()
                 \cd -- "${resolved_path_file}"
             fi
         else
-            \echo -e "\e[01;31mThe file: '${symlink_file}' does not exist or the symlink is broken.\e[0m" >&2
+            \echo -e "\e[01;31mThe symbolic link: '${symlink_file}' does not exist or is broken.\e[0m" >&2
             \return 1
         fi
     else
@@ -316,15 +316,15 @@ binfmt_qemu()
         \return 1
     elif [[ ! -d "${binfmt_directory}" ]]
     then
-        \echo -e "\e[01;31mCould not find directory: '${binfmt_directory}' or is not a directory.\e[0m" >&2
+        \echo -e "\e[01;31mThe directory: '${binfmt_directory}' could not be found or is not a directory.\e[0m" >&2
         \return 1
     elif [[ ! -f "${binfmt_register_file}" ]]
     then
-        \echo -e "\e[01;31mCould not find file: '${binfmt_register_file}' or is not a file.\e[0m" >&2
+        \echo -e "\e[01;31mThe file: '${binfmt_register_file}' could not be found or is not a file.\e[0m" >&2
         \return 1
     elif [[ ! -f "${binfmt_status_file}" ]]
     then
-        \echo -e "\e[01;31mCould not find file: '${binfmt_status_file}' or is not a file.\e[0m" >&2
+        \echo -e "\e[01;31mThe file: '${binfmt_status_file}' could not be found or is not a file.\e[0m" >&2
         \return 1
     fi
 
@@ -376,7 +376,7 @@ binfmt_qemu()
         "enable")
             if [[ -f "${binfmt_qemu_cpu_file}" ]]
             then
-                \echo -e "\e[01;31mFile: '${binfmt_qemu_cpu_file}' already exists!\e[0m" >&2
+                \echo -e "\e[01;31mThe file: '${binfmt_qemu_cpu_file}' already exists!\e[0m" >&2
                 "${function_name}" status
                 \return 1
             else
@@ -400,7 +400,7 @@ binfmt_qemu()
         "disable")
             if [[ ! -f "${binfmt_qemu_cpu_file}" ]]
             then
-                \echo -e "\e[01;31mCould not find file: '${binfmt_qemu_cpu_file}' or is not a file.\e[0m" >&2
+                \echo -e "\e[01;31mThe file: '${binfmt_qemu_cpu_file}' could not be found or is not a file.\e[0m" >&2
                 "${function_name}" status
                 \return 1
             else
@@ -481,7 +481,11 @@ uchroot()
                 \return 1
             elif ! \mountpoint --quiet "${chroot_directory}"
             then
-                \echo -e "\e[01;31mThe chroot directory: '${chroot_directory}' is not mounted.\e[0m" >&2
+                \echo -e "\e[01;31mThe chroot directory: '${chroot_directory}' is not mounted. Skipping...\e[0m" >&2
+                \continue
+            else
+                \echo -e "\e[01;31mSomething went wrong, while unmounting chroot directories: '${chroot_directory_array[@]}'.\e[0m" >&2
+                \return 1
             fi
         done
 
@@ -531,11 +535,11 @@ gpg_ssh_init()
             # otherwise the scroll buffer and the input of "tmux" is messed up and unusuable.
             \echo -e "\e[01;33mExport the environment variable 'GPG_TTY' with the current 'PTS' ('${SSH_TTY}') in order to use 'gpg' in a pseudo terminal: export GPG_TTY=\"\$(tty)\"\e[0m" >&2
         else
-            \echo -e "\e[01;31mThe environment variable 'SSH_TTY' is not set: '${SSH_TTY}'.\e[0m" >&2
+            \echo -e "\e[01;31mThe environment variable: '${SSH_TTY}' is not set.\e[0m" >&2
             \return 1
         fi
     else
-        \echo -e "\e[01;31mThis function must be executed as non-privileged user!\e[0m" >&2
+        \echo -e "\e[01;31mThis function must be executed as unprivileged user!\e[0m" >&2
         \return 1
     fi
 }
@@ -787,7 +791,7 @@ getLastUpdate()
         local gentoo_ebuild_last_sync_days=$(( ("${current_unix_time}" - "${gentoo_ebuild_unix_time}") / 86400.0 ))
         local update_sh_last_sync_days=$(( ("${current_unix_time}" - "${update_sh_unix_time}") / 86400.0 ))
     else
-        \echo -e "\e[01;31mThe file: '${gentoo_ebuild_timestamp_file}' or '${update_sh_timestamp_file}' could not be found, is not a file or has no content.\e[0m" >&2
+        \echo -e "\e[01;31mThe timestamp file: '${gentoo_ebuild_timestamp_file}' or '${update_sh_timestamp_file}' could not be found, is not a file or has no content.\e[0m" >&2
         \return 1
     fi
 
@@ -842,7 +846,7 @@ lll()
 
             \echo "${ls_output} <- ${symlink_file}"
         else
-            \echo -e "\e[01;31mThe file: '${symlink_file}' does not exist or the symlink is broken.\e[0m" >&2
+            \echo -e "\e[01;31mThe symbolic link: '${symlink_file}' does not exist or is broken.\e[0m" >&2
             \return 1
         fi
     else
@@ -1465,7 +1469,7 @@ transfer()
                 # avoid rate limiting as much as possible; nginx: too many requests.
                 if (( ${#file_array[@]} > 4 ))
                 then
-                    \sleep 5
+                    \sleep 5s
                 fi
             done
             ;;
@@ -1533,30 +1537,33 @@ thingsIalwaysForget()
 udevadm_debug()
 {
     # default path is "/dev/null", since it should be generally available.
-    local device_path="${1:-/dev/null}"
+    local device_file="${1:-/dev/null}"
 
     # sanity check
-    if [[ ! -e "${device_path}" ]]
+    if [[ ! -e "${device_file}" ]]
     then
-        \echo -e "\e[01;31mThe device: '${device_path}' does not exist!\e[0m" >&2
+        \echo -e "\e[01;31mThe device: '${device_file}' does not exist!\e[0m" >&2
         \return 1
-    elif [[ "${device_path}" != "/dev/"* && "${device_path}" != "/sys/"* ]]
+    elif [[ "${device_file}" != "/dev/"* && "${device_file}" != "/sys/"* ]]
     then
-        \echo -e "\e[01;31mThe device's origin: '${device_path}' is not from 'devtmpfs' ('/dev/') or 'sysfs' ('/sys/').\e[0m" >&2
+        \echo -e "\e[01;31mThe device's origin: '${device_file}' is not from 'devtmpfs' ('/dev/') or 'sysfs' ('/sys/').\e[0m" >&2
+        \return 1
+    else
+        \echo -e "\e[01;31mSomething went wrong, while checking device files.\e[0m" >&2
         \return 1
     fi
 
     \echo -e "\e[01;34mSimulated udev event run:\e[0m"
-    \udevadm test "${device_path}"
+    \udevadm test "${device_file}"
 
     \echo -e "\n\e[01;34mAll sysfs properties to device (bottom-top):\e[0m"
-    \udevadm info --attribute-walk --no-pager --name="${device_path}"
+    \udevadm info --attribute-walk --no-pager --name="${device_file}"
 
     \echo -e "\n\e[01;34mAll sysfs properties to device as tree (top-bottom):\e[0m"
-    \udevadm info --tree --no-pager --name="${device_path}"
+    \udevadm info --tree --no-pager --name="${device_file}"
 
     \echo -e "\n\e[01;34mDevice short information:\e[0m"
-    \udevadm info --query="all" --no-pager --name="${device_path}"
+    \udevadm info --query="all" --no-pager --name="${device_file}"
 
     \echo -e "\e[01;34mLegend:\e[0m"
     \echo -e "┌────────┬─────────────────────────────────────────┐"

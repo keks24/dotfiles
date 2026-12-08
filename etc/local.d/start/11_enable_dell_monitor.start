@@ -15,14 +15,65 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="enable_dell_monitor"
+declare -a command_array
+command_array=(
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+graphics_card_vga_directory_symlink="/sys/class/drm/card0-VGA-1"
+vga_status_file="${graphics_card_vga_directory_symlink}/status"
+## vga status
+### possible values:
+#### | type       | description                                                                     |
+#### | :--------- | :------------------------------------------------------------------------------ |
+#### | detect     | reset "forced" status and trigger connector detection.                          |
+#### | on         | force connector status to "connected".                                          |
+#### | on-digital | force the digital part of the connector to be enabled, for example for "dvi-i". |
+#### | off        | force connector status to "disconnected".                                       |
+vga_status_state="detect"
 
 {
     /usr/bin/logger \
-        --tag="enable_dell_monitor" \
+        --tag="${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 
-    echo "detect" > "/sys/class/drm/card0-VGA-1/status"
+    if [[ -f "${vga_status_file}" ]]
+    then
+        echo "${vga_status_state}" > "${vga_status_file}"
+    else
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The file: '${vga_status_file}' could not be found or is not a file."
+        exit 1
+    fi
 } >/dev/null &

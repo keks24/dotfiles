@@ -15,10 +15,44 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
-declare -a cache_directory_array
-cache_directory_array=(
+script_file="${script_directory_path}/${script_name}"
+logger_tag="remove_local_cache"
+declare -a command_array
+command_array=(
+                "/bin/rm"
+                "/usr/bin/find"
+                "/usr/bin/logger"
+                "/usr/bin/nproc"
+                "/usr/bin/xargs"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+declare -a cache_directory_path_array
+cache_directory_path_array=(
                         "/root/.cache"
                         "/root/.local/state/nvim"
                         "/home/ramon/.cache"
@@ -30,23 +64,33 @@ xargs_max_args="10"
 
 {
     /usr/bin/logger \
-        --tag="remove_local_cache" \
+        --tag="${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 
-    for cache_directory in "${cache_directory_array[@]}"
+    for cache_directory_path in "${cache_directory_path_array[@]}"
     do
-        # the parameter "-mindepth 1" will exclude the parent directory "."
-        /usr/bin/find \
-            "${cache_directory}" \
-            -mindepth 1 \
-            -atime +30 \
-            -print0 \
-            | /usr/bin/xargs \
-                --null \
-                --no-run-if-empty \
-                --max-procs="${available_processors}" \
-                --max-args="${xargs_max_args}" \
-                /bin/rm --recursive --force &
+        if [[ -d "${cache_directory_path}" ]]
+        then
+            # the parameter "-mindepth 1" will exclude the parent directory "."
+            /usr/bin/find \
+                "${cache_directory_path}" \
+                -mindepth 1 \
+                -atime +30 \
+                -print0 \
+                | /usr/bin/xargs \
+                    --null \
+                    --no-run-if-empty \
+                    --max-procs="${available_processors}" \
+                    --max-args="${xargs_max_args}" \
+                    /bin/rm --recursive --force &
+        else
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The directory: '${cache_directory_path}' could not be found or is not a directory. Skipping..."
+            continue
+        fi
     done
 } >/dev/null &

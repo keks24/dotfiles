@@ -1,6 +1,6 @@
 #!/bin/bash
 ############################################################################
-# Copyright 2021-2025 Ramon Fischer                                        #
+# Copyright 2021-2026 Ramon Fischer                                        #
 #                                                                          #
 # Licensed under the Apache License, Version 2.0 (the "License");          #
 # you may not use this file except in compliance with the License.         #
@@ -15,12 +15,17 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
+script_directory_path="${0%/*}"
+script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="remove_chromium_history"
 declare -a command_array
 command_array=(
                 "/usr/bin/find"
                 "/usr/bin/logger"
                 "/bin/rm"
-             )
+              )
 checkCommands()
 {
     local current_command
@@ -32,10 +37,10 @@ checkCommands()
         if ! command -v "${current_command}" >/dev/null 2>&1
         then
             /usr/bin/logger \
-                --tag="stop_ssh-agent" \
+                --tag="${logger_tag}" \
                 --id \
                 --stderr \
-                "${script_directory_path}/${script_name}: Could not find command: '${current_command}'."
+                "${script_file}: The command: '${current_command}' could not be found."
             exit 1
         fi
     done
@@ -47,16 +52,14 @@ chromium_profile_path="/home/ramon/.config/chromium/Default"
 if [[ ! -d "${chromium_profile_path}" ]]
 then
     /usr/bin/logger \
-        --tag="stop_ssh-agent" \
+        --tag="${logger_tag}" \
         --id \
         --stderr \
-        "${script_directory_path}/${script_name}: Could not find directory: '${chromium_profile_path}' or is not a directory."
+        "${script_file}: The directory: '${chromium_profile_path}' could not be found or is not a directory."
     exit 1
 fi
 
-# define global variables
-script_directory_path="${0%/*}"
-script_name="${0##*/}"
+# define more global variables
 IFS=$'\n'
 ## chromium
 declare -a chromium_history_filename_array
@@ -100,9 +103,9 @@ removeRegularFiles()
 writeSystemLogEntry()
 {
     /usr/bin/logger \
-        --tag="remove_chromium_history" \
+        --tag="${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 }
 
 main()

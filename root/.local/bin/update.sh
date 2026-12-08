@@ -47,7 +47,7 @@ checkCommands()
     do
         if ! command -v "${current_command}" >/dev/null 2>&1
         then
-            echo -e "\e[01;31mCould not find command: '${current_command}'.\e[0m" >&2
+            echo -e "\e[01;31mThe command: '${current_command}' could not be found.\e[0m" >&2
             exit 1
         fi
     done
@@ -88,7 +88,7 @@ fi
 
 if [[ ! -s "${no_tmpfs_file}" ]]
 then
-    echo -e "\e[01;31mThe file: '${no_tmpfs_file}' could not be found, is not a file or has no content.\e[0m" >&2
+    echo -e "\e[01;31mThe configuration file: '${no_tmpfs_file}' could not be found, is not a file or has no content.\e[0m" >&2
     exit 1
 else
     large_package_list=$(

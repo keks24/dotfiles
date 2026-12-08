@@ -1,6 +1,6 @@
 #!/bin/bash
 ############################################################################
-# Copyright 2021-2025 Ramon Fischer                                        #
+# Copyright 2021-2026 Ramon Fischer                                        #
 #                                                                          #
 # Licensed under the Apache License, Version 2.0 (the "License");          #
 # you may not use this file except in compliance with the License.         #
@@ -15,18 +15,61 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
-tty_number="1"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="switch_to_tty1"
+declare -a command_array
+command_array=(
+                "/usr/bin/chvt"
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+tty_file="/dev/tty1"
+## only filter out the number
+tty_number="${tty_file##*/tty}"
 
 /usr/bin/logger \
-    --tag="switch_to_tty1" \
+    --tag="${logger_tag}" \
     --id \
-    "${script_directory_path}/${script_name}: Executed"
+    "${script_file}: Executed"
 
-/usr/bin/chvt "${tty_number}"
+if [[ -c "${tty_file}" ]]
+then
+    /usr/bin/chvt "${tty_number}"
 
-/usr/bin/logger \
-    --tag="switch_to_tty1" \
-    --id \
-    "${script_directory_path}/${script_name}: Switched to '/dev/tty${tty_number}'."
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Switched to '${tty_file}'."
+else
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        --stderr \
+        "${script_file}: The character device: '${tty_file}' or could not be found or is not a character device."
+    exit 1
+fi

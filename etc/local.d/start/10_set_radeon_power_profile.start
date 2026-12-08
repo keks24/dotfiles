@@ -15,15 +15,114 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# define global variables
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
+script_file="${script_directory_path}/${script_name}"
+logger_tag="set_radeon_power_profile"
+declare -a command_array
+command_array=(
+                "/usr/bin/logger"
+              )
+checkCommands()
+{
+    local current_command
+
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
+
+    for current_command in "${command_array[@]}"
+    do
+        if ! command -v "${current_command}" >/dev/null 2>&1
+        then
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The command: '${current_command}' could not be found."
+            exit 1
+        fi
+    done
+}
+
+checkCommands
+
+# define more global variables
+## graphics card
+graphics_card_device_directory_symlink="/sys/class/drm/card0/device"
+## power method
+### possible values:
+#### | method  | description                                                  |
+#### | :-------| :----------------------------------------------------------- |
+#### | profile | profile based power management.                              |
+#### | dynpm   | dynamic power management via gpu clock (workload-dependent). |
+#### | dpm     | hardware-based dynamic power management.                     |
+power_method_file="${graphics_card_device_directory_symlink}/power_method"
+power_method_state="profile"
+## power profile
+### possible values:
+#### | profile | description                                                                 |
+#### | :------ | :-------------------------------------------------------------------------- |
+#### | default | no change of clock speeds.                                                  |
+#### | low     | forces the gpu to be in the "low" power state,                              |
+#### |         | can cause display problems on some laptops.                                 |
+#### | mid     | forces the gpu to be in the "mid" power state,                              |
+#### |         | switches to the "low" profile, if the monitors are in the "dpms off" state. |
+#### | high    | forces the gpu to be in the "high" power state,                             |
+#### |         | switches to the "low" profile, if the monitors are in the "dpms off" state. |
+#### | auto    | switches between the "low", "mid" and "high" profile:                       |
+#### |         |     * low: monitors are in "dpms off" state.                                |
+#### |         |     * mid: system is running on battery power.                              |
+#### |         |     * high: system  is running on ac power.                                 |
+power_profile_file="${graphics_card_device_directory_symlink}/power_profile"
+power_profile_state="low"
 
 {
     /usr/bin/logger \
-        --tag "set_radeon_power_profile" \
+        --tag "${logger_tag}" \
         --id \
-        "${script_directory_path}/${script_name}: Executed"
+        "${script_file}: Executed"
 
-    echo "profile" > "/sys/class/drm/card0/device/power_method"
-    echo "low" > "/sys/class/drm/card0/device/power_profile"
+    if [[ -L "${graphics_card_device_directory_symlink}" ]]
+    then
+        if [[ -s "${power_method_file}" ]]
+        then
+            echo "${power_method_state}" > "${power_method_file}"
+
+            /usr/bin/logger \
+                --tag "${logger_tag}" \
+                --id \
+                "${script_file}: Set power method profile to: '${power_method_state}'."
+        else
+            /usr/bin/logger \
+                --tag "${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The file: '${power_method_file}' could not be found, is not a file or has no content."
+            exit 1
+        fi
+
+        if [[ -s "${power_profile_file}" ]]
+        then
+            echo "${power_profile_state}" > "${power_profile_file}"
+
+            /usr/bin/logger \
+                --tag "${logger_tag}" \
+                --id \
+                "${script_file}: Set power profile state to: '${power_profile_state}'."
+        else
+            /usr/bin/logger \
+                --tag "${logger_tag}" \
+                --id \
+                --stderr \
+                "${script_file}: The file: '${power_profile_file}' could not be found, is not a file or has no content."
+            exit 1
+        fi
+    else
+        /usr/bin/logger \
+            --tag "${logger_tag}" \
+            --id \
+            --stderr \
+            "${script_file}: The symbolic link: '${graphics_card_device_directory_symlink}' could not be found or is not a symbolic link."
+        exit 1
+    fi
 } >/dev/null &
