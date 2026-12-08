@@ -5,7 +5,7 @@ The execution time of all ".start" Bash scripts may be optimised by using the
 following methods:
 
     * Group all commands ("{ <some_command1> <some_command2> }").
-    * Redirect grouped command's "stdout" to "/dev/null" (">/dev/null").
+    * Redirect grouped commands' "stdout" to "/dev/null" (">/dev/null").
     * Fork the group to the background ("&").
 
 Example:
