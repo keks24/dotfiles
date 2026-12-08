@@ -19,6 +19,7 @@
 script_directory_path="${0%/*}"
 script_name="${0##*/}"
 script_file="${script_directory_path}/${script_name}"
+## maximum is 32 characters
 logger_tag="set_radeon_power_profile"
 declare -a command_array
 command_array=(
