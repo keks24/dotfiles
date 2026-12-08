@@ -23,8 +23,8 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="switch_to_tty1"
 declare -a command_array
 command_array=(
-                "/bin/tty"
                 "/usr/bin/chvt"
+                "/usr/bin/fgconsole"
                 "/usr/bin/logger"
               )
 checkCommands()
@@ -61,7 +61,7 @@ tty_number="${tty_file##*/tty}"
 
 if [[ -c "${tty_file}" ]]
 then
-    tty_current=$(/bin/tty)
+    tty_current="/dev/tty$(/usr/bin/fgconsole)"
 
     /usr/bin/logger \
         --tag="${logger_tag}" \
@@ -70,12 +70,12 @@ then
 
     /usr/bin/chvt "${tty_number}"
 
-    tty_new=$(/bin/tty)
+    tty_new="/dev/tty/$(/usr/bin/fgconsole)"
 
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Switched to TTY: '${tty_file}'."
+        "${script_file}: Switched to TTY: '${tty_new}'."
 else
     /usr/bin/logger \
         --tag="${logger_tag}" \
