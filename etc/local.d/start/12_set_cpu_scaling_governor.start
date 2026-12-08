@@ -22,6 +22,7 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="set_cpu_scaling_governor"
 declare -a command_array
 command_array=(
+                "/bin/sleep"
                 "/usr/bin/logger"
               )
 checkCommands()
@@ -51,12 +52,15 @@ system_cpufreq_directory="/sys/devices/system/cpu/cpufreq"
 declare -a cpu_scaling_governor_file_array
 cpu_scaling_governor_file_array=("${system_cpufreq_directory}/policy"*"/scaling_governor")
 cpu_governor_state="conservative"
+## timeout between state changes
+### 2 milliseconds
+sleep_timeout="0.02s"
 
 {
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     # check, if "scaling_governor" files are available
     for check_cpu_scaling_governor_file in "${cpu_scaling_governor_file_array[@]}"
@@ -72,9 +76,32 @@ cpu_governor_state="conservative"
         fi
     done
 
+    # set governors for all cpus
     for cpu_scaling_governor_file in "${cpu_scaling_governor_file_array[@]}"
     do
-        # set governors for all cpus
+        cpu_scaling_governor_current=$(< "${cpu_scaling_governor_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Current CPU governor: '${cpu_scaling_governor_current}' from: '${cpu_scaling_governor_file}'."
+
+        # set cpu governor
         echo "${cpu_governor_state}" > "${cpu_scaling_governor_file}"
+
+        # must wait here
+        /bin/sleep "${sleep_timeout}"
+
+        cpu_scaling_governor_new=$(< "${cpu_scaling_governor_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Set CPU governor to: '${cpu_scaling_governor_new}' via: '${cpu_scaling_governor_file}'."
     done
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

@@ -22,6 +22,7 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="enable_dell_monitor"
 declare -a command_array
 command_array=(
+                "/bin/sleep"
                 "/usr/bin/logger"
               )
 checkCommands()
@@ -57,17 +58,38 @@ vga_status_file="${graphics_card_vga_directory_symlink}/status"
 #### | on         | force connector status to "connected".                                          |
 #### | on-digital | force the digital part of the connector to be enabled, for example for "dvi-i". |
 #### | off        | force connector status to "disconnected".                                       |
-vga_status_state="detect"
+vga_connector_state="detect"
+## timeout between state changes
+### 2 milliseconds
+sleep_timeout="0.02s"
 
 {
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     if [[ -f "${vga_status_file}" ]]
     then
-        echo "${vga_status_state}" > "${vga_status_file}"
+        vga_connector_state_current=$(< "${vga_status_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Current VGA connector state: '${vga_connector_state_current}' from: '${vga_status_file}'."
+
+        # trigger connector detection
+        echo "${vga_connector_state}" > "${vga_status_file}"
+
+        # must wait here
+        /bin/sleep "${sleep_timeout}"
+
+        vga_connector_state_new=$(< "${vga_status_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: New VGA connector state: '${vga_connector_state_new}' from: '${vga_status_file}'."
     else
         /usr/bin/logger \
             --tag="${logger_tag}" \
@@ -76,4 +98,9 @@ vga_status_state="detect"
             "${script_file}: The file: '${vga_status_file}' could not be found or is not a file."
         exit 1
     fi
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

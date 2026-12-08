@@ -22,6 +22,7 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="set_radeon_power_profile"
 declare -a command_array
 command_array=(
+                "/bin/sleep"
                 "/usr/bin/logger"
               )
 checkCommands()
@@ -75,23 +76,39 @@ power_method_state="profile"
 #### |         |     * high: system  is running on ac power.                                 |
 power_profile_file="${graphics_card_device_directory_symlink}/power_profile"
 power_profile_state="low"
+## timeout between state changes
+### 2 milliseconds
+sleep_timeout="0.02s"
 
 {
     /usr/bin/logger \
         --tag "${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     if [[ -L "${graphics_card_device_directory_symlink}" ]]
     then
         if [[ -s "${power_method_file}" ]]
         then
-            echo "${power_method_state}" > "${power_method_file}"
+            power_method_state_current=$(< "${power_method_file}")
 
             /usr/bin/logger \
                 --tag "${logger_tag}" \
                 --id \
-                "${script_file}: Set power method profile to: '${power_method_state}'."
+                "${script_file}: Current power method: '${power_method_state_current}' from: '${power_method_file}'."
+
+            # set power method state
+            echo "${power_method_state}" > "${power_method_file}"
+
+            # must wait here
+            /bin/sleep "${sleep_timeout}"
+
+            power_method_state_new=$(< "${power_method_file}")
+
+            /usr/bin/logger \
+                --tag "${logger_tag}" \
+                --id \
+                "${script_file}: Set power method to: '${power_method_state_new}' via: '${power_method_file}'."
         else
             /usr/bin/logger \
                 --tag "${logger_tag}" \
@@ -103,12 +120,25 @@ power_profile_state="low"
 
         if [[ -s "${power_profile_file}" ]]
         then
-            echo "${power_profile_state}" > "${power_profile_file}"
+            power_profile_state_current=$(< "${power_profile_file}")
 
             /usr/bin/logger \
                 --tag "${logger_tag}" \
                 --id \
-                "${script_file}: Set power profile state to: '${power_profile_state}'."
+                "${script_file}: Current power profile: '${power_profile_state_current}' from: '${power_profile_file}'."
+
+            # set power profile state
+            echo "${power_profile_state}" > "${power_profile_file}"
+
+            # must wait here
+            /bin/sleep "${sleep_timeout}"
+
+            power_profile_state_new=$(< "${power_profile_file}")
+
+            /usr/bin/logger \
+                --tag "${logger_tag}" \
+                --id \
+                "${script_file}: Set power profile to: '${power_profile_state_new}' via: '${power_profile_file}'."
         else
             /usr/bin/logger \
                 --tag "${logger_tag}" \
@@ -125,4 +155,9 @@ power_profile_state="low"
             "${script_file}: The symbolic link: '${graphics_card_device_directory_symlink}' could not be found or is not a symbolic link."
         exit 1
     fi
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

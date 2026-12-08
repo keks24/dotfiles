@@ -22,6 +22,7 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="set_cpu_scaling_max_freq"
 declare -a command_array
 command_array=(
+                "/bin/sleep"
                 "/usr/bin/logger"
               )
 checkCommands()
@@ -51,13 +52,17 @@ system_cpufreq_directory="/sys/devices/system/cpu/cpufreq"
 declare -a cpu_scaling_max_freq_file_array
 cpu_scaling_max_freq_file_array=("${system_cpufreq_directory}/policy"*"/scaling_max_freq")
 ## downclock all cpu cores to 3.0 ghz (default + 600 mhz) to prevent overheating.
-cpu_frequency="3000000"
+cpu_frequency_hz="3000000"
+cpu_frequency_unit="Hz"
+## timeout between state changes
+### 2 milliseconds
+sleep_timeout="0.02s"
 
 {
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     # check, if "scaling_max_freq" files are available
     for check_cpu_scaling_max_freq_file in "${cpu_scaling_max_freq_file_array[@]}"
@@ -73,9 +78,32 @@ cpu_frequency="3000000"
         fi
     done
 
+    # set maximum frequency for all cpus
     for cpu_scaling_max_freq_file in "${cpu_scaling_max_freq_file_array[@]}"
     do
-        # set frequency for all cpus
-        echo "${cpu_frequency}" > "${cpu_scaling_max_freq_file}"
+        cpu_scaling_max_freq_current_hz=$(< "${cpu_scaling_max_freq_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Current maximum CPU frequency: '${cpu_scaling_max_freq_current_hz} ${cpu_frequency_unit}' from: '${cpu_scaling_max_freq_file}'."
+
+        # set maximum cpu frequency
+        echo "${cpu_frequency_hz}" > "${cpu_scaling_max_freq_file}"
+
+        # must wait here
+        /bin/sleep "${sleep_timeout}"
+
+        cpu_scaling_max_freq_new_hz=$(< "${cpu_scaling_max_freq_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Set maximum CPU frequency to: '${cpu_scaling_max_freq_new_hz} ${cpu_frequency_unit}' via: '${cpu_scaling_max_freq_file}'."
     done
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

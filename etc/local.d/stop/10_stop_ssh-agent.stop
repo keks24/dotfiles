@@ -51,20 +51,37 @@ checkCommands
 # define more global variables
 username="ramon"
 process_name="ssh-agent"
+process_ids=$(/usr/bin/pgrep --euid "${username}" "${process_name}")
 
 /usr/bin/logger \
     --tag="${logger_tag}" \
     --id \
-    "${script_file}: Executed"
+    "${script_file}: Executed."
 
-if /usr/bin/pgrep --euid "${username}" "${process_name}" >/dev/null
+if [[ "${process_ids}" != "" ]]
 then
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Found process IDs: '${process_ids}' of: '${process_name}'."
+
+    # kill process ids
     /usr/bin/pkill "${process_name}"
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Killed process IDs: '${process_ids}' of: '${process_name}'."
 else
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
         --stderr \
-        "${script_file}: The process: '${process_name}' could not be found."
+        "${script_file}: The process IDs of: '${process_name}' could not be found."
     exit 1
 fi
+
+/usr/bin/logger \
+    --tag="${logger_tag}" \
+    --id \
+    "${script_file}: Done."

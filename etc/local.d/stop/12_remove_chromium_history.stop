@@ -102,15 +102,17 @@ removeRegularFiles()
 
 writeSystemLogEntry()
 {
+    local input_string="${1}"
+
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: ${input_string}"
 }
 
 main()
 {
-    writeSystemLogEntry
+    writeSystemLogEntry "Executed."
 
     removeRegularFiles "${chromium_profile_path}" chromium_history_filename_array[@]
 
@@ -119,6 +121,8 @@ main()
     removeRegexFiles "${chromium_profile_path}" "${chromium_ldb_filename_regex}" "${chromium_ldb_filename_suffix}"
 
     removeRegexFiles "${gfp_ext_path}" "${gfp_ext_ldb_filename_regex}" "${gfp_ext_ldb_filename_suffix}"
+
+    writeSystemLogEntry "Done."
 }
 
 main

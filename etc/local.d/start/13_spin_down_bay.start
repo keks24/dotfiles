@@ -57,7 +57,7 @@ hdparm_spin_down_time="241"
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     if [[ -L "${hard_drive_id_file_symlink}" ]]
     then
@@ -77,4 +77,9 @@ hdparm_spin_down_time="241"
             "${script_file}: The symbolic link: '${hard_drive_id_file_symlink}' could not be found or is not a symbolic link."
         exit 1
     fi
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

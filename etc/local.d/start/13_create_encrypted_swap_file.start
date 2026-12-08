@@ -67,13 +67,18 @@ decrypted_swapfile_file_symlink="${decrypted_swapfile_directory_path}/${decrypte
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     if [[ ! -s "${swapfile_file}" ]]
     then
         /usr/bin/fallocate --length="${swapfile_size}" "${swapfile_file}"
         /bin/chown "${swapfile_owner_group}" "${swapfile_file}"
         /bin/chmod "${swapfile_access_permissions}" "${swapfile_file}"
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Prepared swap file: '${swapfile_file}' ('${swapfile_size}', access: '${swapfile_access_permissions}', owner_group: '${swapfile_owner_group}')."
     fi
 
     if [[ -L "${decrypted_swapfile_file_symlink}" ]]
@@ -97,8 +102,25 @@ decrypted_swapfile_file_symlink="${decrypted_swapfile_directory_path}/${decrypte
             "${swapfile_file}" \
             "${decrypted_swapfile_filename}"
 
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Encrypted swap file: '${swapfile_file}', decrypted as: '${decrypted_swapfile_file_symlink}'."
+
         /sbin/mkswap "${decrypted_swapfile_file_symlink}"
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Set up swap area for decrypted swap file: '${decrypted_swapfile_file_symlink}'."
+
         /sbin/swapon "${decrypted_swapfile_file_symlink}"
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Enabled decrypted swap file: '${decrypted_swapfile_file_symlink}'."
+
     else
         /usr/bin/logger \
             --tag="${logger_tag}" \
@@ -107,4 +129,9 @@ decrypted_swapfile_file_symlink="${decrypted_swapfile_directory_path}/${decrypte
             "${script_file}: The file: '${swapfile_file}' could not be found, is not a file or has no content."
         exit 1
     fi
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

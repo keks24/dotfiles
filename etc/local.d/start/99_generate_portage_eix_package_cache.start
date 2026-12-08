@@ -80,7 +80,7 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     # check, if gentoo repository directories exist
     for check_gentoo_repo_directory in \
@@ -98,7 +98,7 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
         fi
     done
 
-    # update dependency cache first; this creates the directory "/var/cache/edb/dep/".
+    # update package dependency cache first; this creates the directory "/var/cache/edb/dep/".
     if [[ -f "${gentoo_repo_categories_file}" ]]
     then
         /usr/bin/nice \
@@ -110,6 +110,11 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
                     --regen \
                     --jobs="${available_processors}" \
                     --load-average="${system_max_load}"
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Updated package dependency cache."
     else
         /usr/bin/logger \
             --tag="${logger_tag}" \
@@ -119,7 +124,7 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
         exit 1
     fi
 
-    # transfer pre-generated metadata cache to the directory "/var/cache/edb/dep/".
+    # transfer pre-generated package metadata cache to the directory "/var/cache/edb/dep/".
     if [[ -d "${portage_metadata_dep_directory_path}" ]]
     then
         /usr/bin/nice \
@@ -129,6 +134,11 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
                 /usr/bin/emerge \
                     --quiet \
                     --metadata
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Transferred pre-generated package metadata cache to directory: '${portage_metadata_dep_directory_path}'."
     else
         /usr/bin/logger \
             --tag="${logger_tag}" \
@@ -138,7 +148,7 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
         exit 1
     fi
 
-    # generate binary cache from local portage-tree and -overlays
+    # generate binary package cache from local portage-tree and -overlays
     if [[ -d "${cache_directory}" ]]
     then
         /usr/bin/nice \
@@ -147,6 +157,11 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
                 --class="3" \
                 /usr/bin/eix-update \
                     --quiet
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Generated binary package cache from local portage-tree and -overlays."
     else
         /usr/bin/logger \
             --tag="${logger_tag}" \
@@ -155,4 +170,9 @@ portage_metadata_dep_directory_path="${cache_directory}/edb/dep"
             "${script_file}: The directory: '${cache_directory}' could not be found or is not a directory."
         exit 1
     fi
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &

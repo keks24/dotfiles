@@ -22,6 +22,7 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="switch_to_tty1"
 declare -a command_array
 command_array=(
+                "/bin/tty"
                 "/usr/bin/chvt"
                 "/usr/bin/logger"
               )
@@ -55,21 +56,35 @@ tty_number="${tty_file##*/tty}"
 /usr/bin/logger \
     --tag="${logger_tag}" \
     --id \
-    "${script_file}: Executed"
+    "${script_file}: Executed."
 
 if [[ -c "${tty_file}" ]]
 then
-    /usr/bin/chvt "${tty_number}"
+    tty_current=$(/bin/tty)
 
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Switched to '${tty_file}'."
+        "${script_file}: Current TTY: '${tty_current}'."
+
+    /usr/bin/chvt "${tty_number}"
+
+    tty_new=$(/bin/tty)
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Switched to TTY: '${tty_file}'."
 else
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
         --stderr \
-        "${script_file}: The character device: '${tty_file}' or could not be found or is not a character device."
+        "${script_file}: The character device: '${tty_file}' could not be found or is not a character device."
     exit 1
 fi
+
+/usr/bin/logger \
+    --tag="${logger_tag}" \
+    --id \
+    "${script_file}: Done."

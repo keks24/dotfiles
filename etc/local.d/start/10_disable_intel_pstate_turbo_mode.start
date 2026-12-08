@@ -22,6 +22,7 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="disable_intel_pstate_turbo_mode"
 declare -a command_array
 command_array=(
+                "/bin/sleep"
                 "/usr/bin/logger"
               )
 checkCommands()
@@ -49,17 +50,38 @@ checkCommands
 # define more global variables
 overclocking_file="/sys/devices/system/cpu/intel_pstate/no_turbo"
 ## enable ("1"), disable ("0")
-overclocking_disable="1"
+overclocking_disable_state="1"
+## timeout between state changes
+### 2 milliseconds
+sleep_timeout="0.02s"
 
 {
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     if [[ -s "${overclocking_file}" ]]
     then
-        echo "${overclocking_disable}" > "${overclocking_file}"
+        overclocking_disable_state_current=$(< "${overclocking_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Current overclocking disable state: '${overclocking_disable_state_current}' from: '${overclocking_file}'."
+
+        # set overclocking state
+        echo "${overclocking_disable_state}" > "${overclocking_file}"
+
+        # must wait here
+        /bin/sleep "${sleep_timeout}"
+
+        overclocking_disable_state_new=$(< "${overclocking_file}")
+
+        /usr/bin/logger \
+            --tag="${logger_tag}" \
+            --id \
+            "${script_file}: Set overclocking disable state to: '${overclocking_disable_state_new}' via: '${overclocking_file}'."
     else
         /usr/bin/logger \
             --tag="${logger_tag}" \
@@ -68,4 +90,9 @@ overclocking_disable="1"
             "${script_file}: The system file: '${overclocking_file}' could not be found, is not a file or has no content."
         exit 1
     fi
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &
