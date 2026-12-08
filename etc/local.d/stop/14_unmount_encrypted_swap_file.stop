@@ -22,7 +22,6 @@ script_file="${script_directory_path}/${script_name}"
 logger_tag="unmount_and_close_encrypted_swap_file"
 declare -a command_array
 command_array=(
-                "/bin/sleep"
                 "/sbin/cryptsetup"
                 "/sbin/swapoff"
                 "/usr/bin/logger"
@@ -57,11 +56,16 @@ decrypted_swapfile_file_symlink="${decrypted_swapfile_directory_path}/${decrypte
 /usr/bin/logger \
     --tag="${logger_tag}" \
     --id \
-    "${script_file}: Executed"
+    "${script_file}: Executed."
 
 if [[ -L "${decrypted_swapfile_file_symlink}" ]]
 then
     /sbin/swapoff "${decrypted_swapfile_file_symlink}"
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Disabled decrypted swap file: '${decrypted_swapfile_file_symlink}'."
 
     # for enhanced security, the swap file could be overwritten
     # with random characters here. uncomment the following command:
@@ -70,11 +74,18 @@ then
     #    of="${decrypted_swapfile_file_symlink}" \
     #    bs="1M" \
     #    status="progress"
+    #
+    #/usr/bin/logger \
+    #    --tag="${logger_tag}" \
+    #    --id \
+    #    "${script_file}: Securely wiped decrypted swap file: '${decrypted_swapfile_file_symlink}'."
 
-    # wait 100ms for "swapoff" to complete, otherwise "cryptsetup" will return:
-    # "failed: Device or resource busy", but still succeeds in closing the luks device.
-    /bin/sleep 0.1s
     /sbin/cryptsetup close "${decrypted_swapfile_file_symlink}"
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Closed decrypted swap file: '${decrypted_swapfile_file_symlink}'."
 else
     /usr/bin/logger \
         --tag="${logger_tag}" \
@@ -83,3 +94,8 @@ else
         "${script_file}: The symbolic link: '${decrypted_swapfile_file_symlink}' could not be found or is not a symbolic link."
     exit 1
 fi
+
+/usr/bin/logger \
+    --tag="${logger_tag}" \
+    --id \
+    "${script_file}: Done."
