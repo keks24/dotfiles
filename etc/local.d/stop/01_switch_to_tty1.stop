@@ -70,7 +70,7 @@ then
 
     /usr/bin/chvt "${tty_number}"
 
-    tty_new="/dev/tty/$(/usr/bin/fgconsole)"
+    tty_new="/dev/tty$(/usr/bin/fgconsole)"
 
     /usr/bin/logger \
         --tag="${logger_tag}" \
