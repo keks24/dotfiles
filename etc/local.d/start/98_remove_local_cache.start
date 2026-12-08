@@ -66,7 +66,7 @@ xargs_max_args="10"
     /usr/bin/logger \
         --tag="${logger_tag}" \
         --id \
-        "${script_file}: Executed"
+        "${script_file}: Executed."
 
     for cache_directory_path in "${cache_directory_path_array[@]}"
     do
@@ -83,7 +83,12 @@ xargs_max_args="10"
                     --no-run-if-empty \
                     --max-procs="${available_processors}" \
                     --max-args="${xargs_max_args}" \
-                    /bin/rm --recursive --force &
+                    /bin/rm --recursive --force
+
+            /usr/bin/logger \
+                --tag="${logger_tag}" \
+                --id \
+                "${script_file}: Removed local cache from directory: '${cache_directory_path}'."
         else
             /usr/bin/logger \
                 --tag="${logger_tag}" \
@@ -93,4 +98,9 @@ xargs_max_args="10"
             continue
         fi
     done
+
+    /usr/bin/logger \
+        --tag="${logger_tag}" \
+        --id \
+        "${script_file}: Done."
 } >/dev/null &
