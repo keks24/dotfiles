@@ -207,15 +207,15 @@ size:
 # "users"
 users:
   user_you:
-    foreground: "blue"
-    is_bold: false
+    foreground: "red"
+    is_bold: true
   user_root:
     foreground: "red"
     is_bold: true
   user_other:
     foreground: "yellow"
   group_yours:
-    foreground: "blue"
+    foreground: "red"
     is_bold: false
   group_other:
     foreground: "yellow"
