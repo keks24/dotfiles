@@ -135,7 +135,7 @@ filekinds:
   mount_point:
     foreground: "blue"
     is_bold: true
-    is_underline: true
+    is_reverse: true
 
 # "perms"
 ## waiting to configure colours for individual octal values:
