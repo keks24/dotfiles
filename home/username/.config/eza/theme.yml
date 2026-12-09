@@ -109,7 +109,6 @@
 
 # TODO:
 # * pick colour hexcodes and enter them here like so: "#xxxxxx".
-# * configure "EZA_COLORS".
 
 # "filekinds"
 filekinds:
