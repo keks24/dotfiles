@@ -18,12 +18,14 @@
 # list of theme options as "yaml dictionaries":
 ## from: "man --pager="less '+/LIST OF THEME OPTIONS'" 5 eza_colors-explanation"
 ## see also:
+### "man 5 eza_colors"
 ### https://deepwiki.com/eza-community/eza-themes/3.4-theme-categories
 ### https://github.com/eza-community/eza-themes/blob/main/themes/default.yml
 ### "eza-community/eza-themes/themes/default.yml"
 ### "eza-community/eza/src/theme/lsc.rs"
 ### "eza-community/eza/src/theme/default_theme.rs"
 ### "eza-community/eza/src/theme/ui_styles.rs"
+## the parameter "--icons" uses icons from the package "media-fonts/nerdfont"
 #
 # filekinds:     perms:             size:             users:        links:
 #   normal        user_read           major             user_you      normal
