@@ -997,7 +997,31 @@ semantic_escape_chars = ",│`|\"' ()[]{}<>\t¬»·║═→"
 [[hints.enabled]]
 command = "xdg-open"
 post_processing = true
-regex = "(ipfs:|ipns:|magnet:|mailto:|gemini:|gopher:|https:|http:|news:|file:|git:|ssh:|ftp:)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`¬]+"
+# regular expression to match links
+## excluded characters:
+### unicode:
+#### control characters:
+##### | group/character  | regular expression |
+##### | ---------------: | :----------------- |
+##### | c0 group         | [^\u0000-\u001F]   |
+##### | delete character | [^\u007F]          |
+##### | c1 group         | [^\u0080-\u009F]   |
+#####
+#### latin-1 supplement:
+##### | group/character              | regular expression |
+##### | ---------------------------: | :----------------- |
+##### | punctuation and symbol group | [^\u00A0-\u00BF]   |
+#####
+### others:
+#### control characters:
+##### | group/character                         | regular expression |
+##### | --------------------------------------: | :----------------- |
+##### | whitespace, tab, newline, ... character | [^\s]              |
+#####
+## see also:
+### https://en.wikipedia.org/wiki/List_of_Unicode_characters#Control_codes
+### "alacritty/src/config/ui_config.rs"
+regex = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F\u0080-\u009F\u00A0-\u00BF<>\"\\s{-}\\^⟨⟩`\\\\]+"
 
 [hints.enabled.mouse]
 enabled = true
