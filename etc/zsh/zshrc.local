@@ -1072,6 +1072,7 @@ pmon()
 }
 
 ## follow one or multiple running process
+## the command "pidwait --pid=$(pgrep --delimiter="," <some_command>)" could also be used
 fpid()
 {
     declare -a process_array
