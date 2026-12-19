@@ -133,6 +133,10 @@ filekinds:
   socket:
     foreground: "red"
     is_bold: true
+  #special:
+  executable:
+    foreground: "green"
+    is_bold: true
   mount_point:
     foreground: "blue"
     is_bold: true
