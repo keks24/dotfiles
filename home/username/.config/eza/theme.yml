@@ -334,8 +334,6 @@ file_type:
     is_dimmed: true
   compiled:
     foreground: "green"
-    is_bold: true
-    is_underline: true
   build:
     foreground: "yellow"
     is_bold: false
