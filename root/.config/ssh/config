@@ -1,5 +1,5 @@
 ############################################################################
-# Copyright 2020-2025 Ramon Fischer                                        #
+# Copyright 2020-2026 Ramon Fischer                                        #
 #                                                                          #
 # Licensed under the Apache License, Version 2.0 (the "License");          #
 # you may not use this file except in compliance with the License.         #
@@ -14,13 +14,33 @@
 # limitations under the License.                                           #
 ############################################################################
 
+# important: the first specified value will be used and never gets overwritten!!
+#            host-specific configuration should take precedence!!
+
+############
+# internal #
+############
+Include "${HOME}/.ssh/config.d/internal/*.conf"
+Include "${HOME}/.ssh/config.d/internal/to_be_deleted/*.conf"
+
+############
+# external #
+############
+Include "${HOME}/.ssh/config.d/external/*.conf"
+Include "${HOME}/.ssh/config.d/internal/to_be_deleted/*.conf"
+
 ##########
 # global #
 ##########
-Host *
-    #PreferredAuthentications publickey,password,keyboard-interactive
+Host "*"
+    AddKeysToAgent "yes"
+    PreferredAuthentications "publickey,password,keyboard-interactive"
     ControlPath "~/.ssh/cm/%r@%h:%p[%n].cm"
-    ControlMaster auto
-    ControlPersist 10m
-    ConnectTimeout 10s
+    ControlMaster "auto"
+    ControlPersist "5m"
+    ConnectTimeout "10s"
     UserKnownHostsFile "~/.ssh/known_hosts.d/known_hosts"
+    Ciphers "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com"
+    HostKeyAlgorithms "rsa-sha2-512,rsa-sha2-256"
+    KexAlgorithms "mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group16-sha512"
+    PubkeyAcceptedAlgorithms "ssh-mldsa44-ed25519,rsa-sha2-512,rsa-sha2-256"
