@@ -23,7 +23,7 @@ Host *
     Cipher chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
     ControlPath "~/.ssh/cm/%r@%h:%p[%n].cm"
     ControlMaster auto
-    ControlPersist 10m
+    ControlPersist 5m
     ConnectTimeout 10s
     UserKnownHostsFile "~/.ssh/known_hosts.d/known_hosts"
 
