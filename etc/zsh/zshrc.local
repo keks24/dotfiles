@@ -293,8 +293,8 @@ csum()
         --arg-file="${checksum_file}" \
         --max-procs="${available_processors}" \
         --replace="{}" \
-        \sh -c \
-            "\b2sum --check --quiet <<< '{}'" _
+        \bash -c \
+            '\b2sum --check --quiet <<< "${1}"' _ "{}"
 }
 
 ## set up "binfmt" for "qemu"
