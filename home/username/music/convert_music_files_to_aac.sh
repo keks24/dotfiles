@@ -48,7 +48,6 @@ findAndConvertFiles()
         --extension="wav" \
         --extension="webp" \
         --extension="xm" \
-        --print0 \
         --exec \
         # TODO: this is not working properly
         #       wrong files in "." are found for some reason
