@@ -167,7 +167,7 @@ firefox_shopping()
 }
 
 ## firefox comparison portals
-firefox_comparison_portal()
+firefox_comparison_portals()
 {
     local function_name="${0}"
     local input_string="${*}"
