@@ -63,7 +63,7 @@ firefox_shopping()
     local article_name="${*}"
     if [[ "${article_name}" == "" ]]
     then
-        echo -e "\e[01;31mAn article name is mandatory!\e[0m" >&2
+        echo -e "\e[01;31mAn article name is mandatory!\e[0m\n" >&2
 
         echo "Usage: ${function_name} [--new | --used | --broken] <article_name>"
         echo "Default: '--new'"
@@ -174,7 +174,7 @@ firefox_comparison_portal()
 
     if [[ "${input_string}" == "" ]]
     then
-        echo -e "\e[01;31mAn input string is mandatory!\e[0m" >&2
+        \echo -e "\e[01;31mAn input string is mandatory!\e[0m\n" >&2
 
         echo "Usage: ${function_name} <input_string>"
         return 1
