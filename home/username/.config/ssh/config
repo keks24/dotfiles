@@ -16,6 +16,7 @@
 
 # important: the first specified value will be used and never gets overwritten!!
 #            host-specific configuration should take precedence!!
+#            see also: "man 5 ssh_config"
 
 ############
 # internal #
