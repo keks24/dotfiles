@@ -185,6 +185,27 @@ firefox_comparison_portal()
         "https://www.check24.de/suche/?q=${input_string}"
 }
 
+## firefox employee reviews
+firefox_employee_reviews()
+{
+    local function_name="${0}"
+    local input_string="${*}"
+
+    if [[ "${input_string}" == "" ]]
+    then
+        \echo -e "\e[01;31mAn input string is mandatory!\e[0m\n" >&2
+
+        \echo "Usage: ${function_name} <input_string>" >&2
+        \return 1
+    fi
+
+    \firefox \
+        "https://www.kununu.com/de/search?country=de&q=${input_string}" \
+        "https://www.glassdoor.de/Bewertungen/index.htm?locName=Deutschland&employerName=${input_string}" \
+        "https://de.indeed.com/companies/search?q=${input_string}" \
+        "https://www.qwant.com/?locale=en_GB&s=0&theme=1&hti=0&b=1&llm=0&q=site%3Awww.meinchef.de+${input_string}"
+}
+
 ### watch x windows
 watch_xwindows()
 {
