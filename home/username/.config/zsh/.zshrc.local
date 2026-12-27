@@ -176,8 +176,8 @@ firefox_comparison_portal()
     then
         \echo -e "\e[01;31mAn input string is mandatory!\e[0m\n" >&2
 
-        echo "Usage: ${function_name} <input_string>"
-        return 1
+        \echo "Usage: ${function_name} <input_string>" >&2
+        \return 1
     fi
 
     \firefox \
