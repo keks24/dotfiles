@@ -57,20 +57,6 @@ gpg: Good signature from [...]
 # Usage
 The keys in this directory have the following usage.
 
-## Global
-| Index | Deprecated? | Key file                              | Usage                              | Comment                                               |
-| ----: | :---------: | :------------------------------------ | :--------------------------------- | :---------------------------------------------------- |
-|     1 |     [ ]     |                                       |                                    |                                                       |
-
-### Commands
-#### Key 1
-```bash
-$ ssh-keygen \
-    -a 100 \
-    -t mldsa44-ed25519 \
-    -f "./<remote_username>@<remote_hostname>_<key_type>[_<key_length>]"
-```
-
 ## External
 | Index | Deprecated? | Key file                              | Usage                              | Comment                                               |
 | ----: | :---------: | :------------------------------------ | :--------------------------------- | :---------------------------------------------------- |
@@ -89,4 +75,18 @@ $ ssh-keygen \
 ### Commands
 #### Key 1
 ```bash
+```
+
+## Global
+| Index | Deprecated? | Key file                              | Usage                              | Comment                                               |
+| ----: | :---------: | :------------------------------------ | :--------------------------------- | :---------------------------------------------------- |
+|     1 |     [ ]     |                                       |                                    |                                                       |
+
+### Commands
+#### Key 1
+```bash
+$ ssh-keygen \
+    -a 100 \
+    -t mldsa44-ed25519 \
+    -f "./<remote_username>@<remote_hostname>_<key_type>[_<key_length>]"
 ```
