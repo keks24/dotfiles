@@ -36,6 +36,7 @@ Include "${HOME}/.ssh/config.d/external/to_be_deleted/*.conf"
 ##########
 Host "*"
     AddKeysToAgent "yes"
+    IdentitiesOnly "yes"
     PreferredAuthentications "publickey,password,keyboard-interactive"
     ControlPath "${HOME}/.ssh/cm/%r@%h:%p[%n].cm"
     ControlMaster "auto"
