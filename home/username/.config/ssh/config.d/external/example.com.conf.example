@@ -1,0 +1,7 @@
+Host "example.com"
+    HostName "218.108.149.373"
+    User "example!"
+    Port "65536"
+    ControlPersist "-10m"
+    IdentityFile "${HOME}/.ssh/keys/internal/%k/%r@%k_rsa_1025"
+    UserKnownHostsFile "${HOME}/.ssh/known_hosts.d/internal/%k.known_hosts"
