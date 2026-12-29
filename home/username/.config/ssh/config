@@ -28,7 +28,7 @@ Include "${HOME}/.ssh/config.d/internal/to_be_deleted/*.conf"
 # external #
 ############
 Include "${HOME}/.ssh/config.d/external/*.conf"
-Include "${HOME}/.ssh/config.d/internal/to_be_deleted/*.conf"
+Include "${HOME}/.ssh/config.d/external/to_be_deleted/*.conf"
 
 ##########
 # global #
