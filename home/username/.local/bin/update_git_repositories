@@ -15,7 +15,11 @@
 # limitations under the License.                                           #
 ############################################################################
 
-command_list=(
+# exit on failure as soon as possible
+set -uo pipefail
+
+declare -a command_array
+command_array=(
                 "/usr/bin/git"
                 "/usr/bin/locate"
                 "/usr/bin/nproc"
@@ -24,11 +28,12 @@ command_list=(
                 "/usr/bin/sleep"
                 "/usr/bin/ssh-add"
                 "/usr/bin/ssh-agent"
+                "/usr/bin/xargs"
                 "/usr/sbin/updatedb"
              )
 checkCommands()
 {
-    unalias "${command_list[@]##*/}" 2>/dev/null
+    unalias "${command_array[@]##*/}" 2>/dev/null || true
 
     for current_command in "${command_list[@]}"
     do
@@ -43,8 +48,12 @@ checkCommands()
 checkCommands
 
 # define global variables
+#script_directory_path="${0%/*}"
+script_name="${0##*/}"
 current_username="${USER}"
 home_directory="/home/${current_username}"
+etc_directory="${home_directory}/.local/etc/${script_name}"
+ssh_private_keys_directory="${etc_directory}/ssh_private_keys"
 declare -a git_directory_array
 git_directory_array=(
                         "${home_directory}/git"
@@ -53,28 +62,32 @@ git_directory_array=(
 db_filename="directory_index.db"
 available_processors=$(/usr/bin/nproc --all)
 declare -a prune_paths_array
-# trailing slashes for directories must be left out!
-# spaces must be escaped with backslash!
+# trailing slashes for directories must be left out!!
+# spaces must be escaped with backslash!!
 prune_paths_array=(
-                    "${git_directory}/external/github.com/keks24/gitea/integrations/gitea-repositories-meta"
-                    "${git_directory}/external/github.com/fritzbox/freetz-ng/make/pkgs/git/files/root/etc"
+                    "${home_directory}/git/external/github.com/keks24/gitea/integrations/gitea-repositories-meta"
+                    "/usr/local/share/git/external/github.com/fritzbox/freetz-ng/make/pkgs/git/files/root/etc"
                   )
+ssh_private_key_file_array=("${ssh_private_keys_directory}/"*)
 
 # cache ssh key password
 if ! /usr/bin/pgrep --euid="${current_username}" "ssh-agent" >/dev/null
 then
     echo -e "\e[01;33mCould not find process for 'ssh-agent'. Trying to start it...\e[0m" >&2
-    # if this is started here, it is only valid for this subshell!
+    # if this is started here, it is only valid for this script (subshell)!!
     eval $(/usr/bin/ssh-agent -st 1h)
     # get pid from the above command
     ssh_agent_pid="${SSH_AGENT_PID}"
 fi
 
-if ! /usr/bin/ssh-add "${home_directory}/.local/etc/update_git_repositories/ssh_private_key"
-then
-    echo -e "\e[01;31mCould not open a connection to the SSH agent.\e[0m" >&2
-    exit 1
-fi
+for ssh_private_key_file in "${ssh_private_key_file_array[@]}"
+do
+    if ! /usr/bin/ssh-add "${ssh_private_key_file}"
+    then
+        echo -e "\e[01;31mThe SSH private key file: "${ssh_private_key_file}" could not be added to the SSH agent.\e[0m" >&2
+        exit 1
+    fi
+done
 /usr/bin/sleep 2s
 
 for git_directory in "${git_directory_array[@]}"
@@ -82,14 +95,13 @@ do
     directory_index_file="${git_directory}/${db_filename}"
 
     # scan git directory and save binary index file
-    ## the array needs to be expanded via "echo"!
     ## unfortunately, there is no way to only include ".git/" directories.
     ## unfortunately, "updatedb" does not traverse symlinks.
     /usr/sbin/updatedb \
         --prune-bind-mounts="no" \
         --prunefs="" \
         --prunenames="" \
-        --add-prunepaths="$(echo ${prune_paths_array[@]})" \
+        --add-prunepaths="${prune_paths_array[@]}" \
         --database-root="${git_directory}" \
         --output="${directory_index_file}"
 
@@ -101,16 +113,16 @@ do
         --database="${directory_index_file}" \
         --regexp "\.git$" \
         --null \
-        | xargs \
+        | /usr/bin/xargs \
             --null \
             --no-run-if-empty \
             --max-procs="${available_processors}" \
             --replace="{}" \
-            /bin/bash -c 'repository_directory="{}" && \
+            /bin/bash -c 'repository_directory="${1}" && \
                 echo -e "\n\e[01;34m### Updating: ${repository_directory%.git} ###\e[0m" && \
                 pushd "${repository_directory%.git}" >/dev/null && \
-                git pull --recurse-submodules --force && \
-                popd >/dev/null'
+                /usr/bin/git pull --recurse-submodules --force && \
+                popd >/dev/null' _ "{}"
 done
 
 # "ssh-agent" is not needed anymore
