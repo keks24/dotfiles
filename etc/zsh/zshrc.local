@@ -1552,13 +1552,12 @@ udevadm_debug()
     then
         \echo -e "\e[01;31mThe device: '${device_file}' does not exist!\e[0m" >&2
         \return 1
-    elif [[ "${device_file}" != "/dev/"* && "${device_file}" != "/sys/"* ]]
-    then
-        \echo -e "\e[01;31mThe device's origin: '${device_file}' is not from 'devtmpfs' ('/dev/') or 'sysfs' ('/sys/').\e[0m" >&2
-        \return 1
     else
-        \echo -e "\e[01;31mSomething went wrong, while checking device files.\e[0m" >&2
-        \return 1
+        if  [[ "${device_file}" != "/dev/"* && "${device_file}" != "/sys/"* ]]
+        then
+            \echo -e "\e[01;31mThe device's origin: '${device_file}' is not from 'devtmpfs' ('/dev/') or 'sysfs' ('/sys/').\e[0m" >&2
+            \return 1
+        fi
     fi
 
     \echo -e "\e[01;34mSimulated udev event run:\e[0m"
